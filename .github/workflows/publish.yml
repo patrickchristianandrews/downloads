@@ -43,3 +43,20 @@ jobs:
             --repo patrickchristianandrews/downloads \
             --title "Liquid Cast for Android" \
             --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
+      - name: Fetch & publish Tongue Tango APK (optional; needs SOURCE_READ_TOKEN to include tongue-tango)
+        env:
+          READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+          PUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p tt
+          if GH_TOKEN=$READ_TOKEN gh release download android-latest \
+               --repo patrickchristianandrews/tongue-tango \
+               --pattern 'TongueTango.apk' -D tt; then
+            GH_TOKEN=$PUB_TOKEN gh release delete tongue-tango-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+            GH_TOKEN=$PUB_TOKEN gh release create tongue-tango-android tt/TongueTango.apk \
+              --repo patrickchristianandrews/downloads \
+              --title "Tongue Tango for Android" \
+              --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
+          else
+            echo "::warning::Tongue Tango APK not fetched — add tongue-tango to the SOURCE_READ_TOKEN fine-grained PAT (Contents: Read-only), and run tongue-tango's Release Android APK workflow first."
+          fi
