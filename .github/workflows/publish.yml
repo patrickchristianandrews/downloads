@@ -1,0 +1,39 @@
+name: Publish downloads
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch Quicksilver (Windows) installer
+        run: |
+          mkdir -p qs
+          gh release download quicksilver-v2.24.7 \
+            --repo patrickchristianandrews/Spread-Love-And-Acceptance \
+            --pattern 'Quicksilver-Web-Setup-2.24.7.exe*' -D qs
+          ls -la qs
+      - name: Fetch Liquid Cast APK
+        run: |
+          mkdir -p lc
+          gh release download android-latest \
+            --repo patrickchristianandrews/Liquid-Cast \
+            --pattern 'Liquid-Cast.apk' -D lc
+          ls -la lc
+      - name: Publish Quicksilver release
+        run: |
+          gh release delete quicksilver-v2.24.7 -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+          gh release create quicksilver-v2.24.7 qs/* \
+            --repo patrickchristianandrews/downloads \
+            --title "Quicksilver 2.24.7 (Windows)" \
+            --notes "Quicksilver Web Setup for Windows. Verify against the .sha256 if you wish."
+      - name: Publish Liquid Cast Android release
+        run: |
+          gh release delete liquid-cast-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+          gh release create liquid-cast-android lc/Liquid-Cast.apk \
+            --repo patrickchristianandrews/downloads \
+            --title "Liquid Cast for Android" \
+            --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
