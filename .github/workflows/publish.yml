@@ -6,17 +6,19 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Fetch Quicksilver (Windows) installer
+      - name: Fetch Quicksilver (Windows) installer from private repo
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
         run: |
           mkdir -p qs
-          gh release download quicksilver-v2.24.7 \
-            --repo patrickchristianandrews/Spread-Love-And-Acceptance \
-            --pattern 'Quicksilver-Web-Setup-2.24.7.exe*' -D qs
+          gh release download quicksilver-v2.24.8 \
+            --repo patrickchristianandrews/Quicksilver \
+            --pattern 'Quicksilver-Web-Setup-*.exe*' -D qs
           ls -la qs
-      - name: Fetch Liquid Cast APK
+      - name: Fetch Liquid Cast APK from private repo
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
         run: |
           mkdir -p lc
           gh release download android-latest \
@@ -24,13 +26,17 @@ jobs:
             --pattern 'Liquid-Cast.apk' -D lc
           ls -la lc
       - name: Publish Quicksilver release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete quicksilver-v2.24.7 -y --cleanup-tag --repo patrickchristianandrews/downloads || true
-          gh release create quicksilver-v2.24.7 qs/* \
+          gh release delete quicksilver-v2.24.8 -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+          gh release create quicksilver-v2.24.8 qs/* \
             --repo patrickchristianandrews/downloads \
-            --title "Quicksilver 2.24.7 (Windows)" \
+            --title "Quicksilver 2.24.8 (Windows)" \
             --notes "Quicksilver Web Setup for Windows. Verify against the .sha256 if you wish."
       - name: Publish Liquid Cast Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete liquid-cast-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
           gh release create liquid-cast-android lc/Liquid-Cast.apk \
