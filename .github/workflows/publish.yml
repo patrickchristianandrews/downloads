@@ -66,12 +66,29 @@ jobs:
           mkdir -p tom
           if GH_TOKEN=$READ_TOKEN gh release download \
                --repo patrickchristianandrews/the-other-mirror \
-               --pattern 'The-Other-Mirror.apk' -D tom; then
+               --pattern 'The-Other-Mirror.apk' --pattern 'The-Other-Mirror-iOS-unsigned.ipa' -D tom; then
             GH_TOKEN=$PUB_TOKEN gh release delete the-other-mirror-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
-            GH_TOKEN=$PUB_TOKEN gh release create the-other-mirror-android tom/The-Other-Mirror.apk \
+            GH_TOKEN=$PUB_TOKEN gh release create the-other-mirror-android tom/* \
               --repo patrickchristianandrews/downloads \
-              --title "The Other Mirror for Android" \
+              --title "The Other Mirror for Android and iPhone" \
               --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
           else
             echo "::warning::The Other Mirror APK not fetched — add the-other-mirror to the SOURCE_READ_TOKEN fine-grained PAT (Contents: Read-only)."
+          fi
+      - name: Liquid Money APK
+        env:
+          READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+          PUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p lm
+          if GH_TOKEN=$READ_TOKEN gh release download \
+               --repo patrickchristianandrews/liquid-money \
+               --pattern 'liquid-money-latest.apk' -D lm; then
+            GH_TOKEN=$PUB_TOKEN gh release delete liquid-money-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+            GH_TOKEN=$PUB_TOKEN gh release create liquid-money-android lm/liquid-money-latest.apk \
+              --repo patrickchristianandrews/downloads \
+              --title "Liquid Money for Android" \
+              --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
+          else
+            echo "::warning::Liquid Money APK not fetched — add liquid-money to the SOURCE_READ_TOKEN fine-grained PAT (Contents: Read-only)."
           fi
