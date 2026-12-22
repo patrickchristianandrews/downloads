@@ -58,3 +58,20 @@ jobs:
           else
             echo "::warning::Tongue Tango APK not fetched — add tongue-tango to the SOURCE_READ_TOKEN fine-grained PAT (Contents: Read-only), and run tongue-tango's Release Android APK workflow first."
           fi
+      - name: The Other Mirror APK
+        env:
+          READ_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+          PUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p tom
+          if GH_TOKEN=$READ_TOKEN gh release download \
+               --repo patrickchristianandrews/the-other-mirror \
+               --pattern 'The-Other-Mirror.apk' -D tom; then
+            GH_TOKEN=$PUB_TOKEN gh release delete the-other-mirror-android -y --cleanup-tag --repo patrickchristianandrews/downloads || true
+            GH_TOKEN=$PUB_TOKEN gh release create the-other-mirror-android tom/The-Other-Mirror.apk \
+              --repo patrickchristianandrews/downloads \
+              --title "The Other Mirror for Android" \
+              --notes "Sideload build: on your phone allow installing from this source, then open the APK to install."
+          else
+            echo "::warning::The Other Mirror APK not fetched — add the-other-mirror to the SOURCE_READ_TOKEN fine-grained PAT (Contents: Read-only)."
+          fi
